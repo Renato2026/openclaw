@@ -43,13 +43,14 @@ export function registerBrowserInspectCommands(
           return;
         }
         defaultRuntime.log(`MEDIA:${shortenHomePath(result.path)}`);
-        // 如果配置了 autoVisualInput，输出 VISUAL_INPUT 标记
+        // If autoVisualInput is enabled, output VISUAL_INPUT marker
         const config = loadConfig();
         if (config?.browser?.autoVisualInput) {
           const fs = await import("node:fs/promises");
           const buffer = await fs.readFile(result.path);
           const base64 = buffer.toString("base64");
-          defaultRuntime.log(`VISUAL_INPUT:image/png;base64,${base64}`);
+          const mimeType = opts.type === "jpeg" ? "image/jpeg" : "image/png";
+          defaultRuntime.log(`VISUAL_INPUT:${mimeType};base64,${base64}`);
         }
       } catch (err) {
         defaultRuntime.error(danger(String(err)));
